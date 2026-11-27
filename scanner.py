@@ -380,7 +380,27 @@ def create_jira_ticket():
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+@app.route("/api/login", methods=["POST"])
+def soc_login():
+    data = request.json or {}
+    email = (data.get("email") or "").strip()
+    password = data.get("password") or ""
 
+   
+    valid_email = os.environ.get("SOC_LOGIN_EMAIL", "analyst@vulnedge.io")
+    valid_password = os.environ.get("SOC_LOGIN_PASSWORD", "Soc@2026")
+
+    if email == valid_email and password == valid_password:
+        return jsonify({
+            "status": "success",
+            "message": "Authenticated",
+            "user": {"email": email, "role": "SOC Analyst"}
+        }), 200
+
+    return jsonify({
+        "status": "error",
+        "message": "Invalid SOC credentials."
+    }), 401
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
